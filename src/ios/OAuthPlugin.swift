@@ -38,6 +38,7 @@ class ASWebAuthenticationSessionOAuthSessionProvider : OAuthSessionProvider {
     private var aswas : ASWebAuthenticationSession
 
     var delegate : AnyObject?
+    var prefersEphemeralSession = false
 
     required init(_ endpoint : URL, callbackScheme : String) {
         let url: URL = URL(string: callbackScheme)!
@@ -56,6 +57,8 @@ class ASWebAuthenticationSessionOAuthSessionProvider : OAuthSessionProvider {
             if let provider = self.delegate as? ASWebAuthenticationPresentationContextProviding {
                 self.aswas.presentationContextProvider = provider
             }
+            // A private session skips iOS's "wants to use … to Sign In" prompt, but doesn't share Safari's cookies.
+            self.aswas.prefersEphemeralWebBrowserSession = self.prefersEphemeralSession
         }
 
         self.aswas.start()
@@ -140,6 +143,7 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
     var authSystem : OAuthSessionProvider?
     var closeCallbackId : String?
     var callbackScheme : String?
+    var prefersEphemeralSession = false
     var logger : OSLog?
 
     override func pluginInitialize() {
@@ -147,6 +151,7 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
         let urlHostname = self.commandDelegate.settings["oauthhostname"] as? String ?? "oauth_callback";
 
         self.callbackScheme = "\(urlScheme)://\(urlHostname)"
+        self.prefersEphemeralSession = (self.commandDelegate.settings["oauthephemeralsession"] as? String)?.lowercased() == "true"
         if #available(iOS 10.0, *) {
             self.logger = OSLog(subsystem: urlScheme, category: "Cordova")
         }
@@ -182,6 +187,7 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
             if #available(iOS 13.0, *) {
                 if let aswas = self.authSystem as? ASWebAuthenticationSessionOAuthSessionProvider {
                     aswas.delegate = self
+                    aswas.prefersEphemeralSession = self.prefersEphemeralSession
                 }
             }
         } else if OAuthPlugin.forcedVersion >= 11, #available(iOS 11.0, *) {

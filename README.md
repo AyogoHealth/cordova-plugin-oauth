@@ -38,7 +38,7 @@ Installation
 ------------
 
 ```
-cordova plugin add cordova-plugin-oauth [--variable URL_SCHEME=mycoolapp] [--variable URL_HOSTNAME=callback]
+cordova plugin add cordova-plugin-oauth [--variable URL_SCHEME=mycoolapp] [--variable URL_HOSTNAME=callback] [--variable IOS_EPHEMERAL_SESSION=true]
 ```
 
 By default, the plugin registers the app ID as a scheme to be used as the
@@ -52,6 +52,13 @@ then your OAuth redirect URL should be `mycoolapp://oauth_callback`.
 
 The hostname endpoint can be changed by providing a `URL_HOSTNAME` variable
 when installing.
+
+On iOS 13 and later, providing `IOS_EPHEMERAL_SESSION=true` runs
+ASWebAuthenticationSession as a private session
+(`prefersEphemeralWebBrowserSession`). iOS then skips its "wants to use … to
+Sign In" prompt, but the session doesn't share cookies with Safari, so the user
+isn't signed in from an existing Safari session and nothing is remembered after
+the session ends. The default, `false`, keeps the shared session.
 
 
 Supported Platforms
