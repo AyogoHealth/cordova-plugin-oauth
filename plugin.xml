@@ -24,7 +24,6 @@ limitations under the License.
 
   <preference name="URL_SCHEME" default="$PACKAGE_NAME" />
   <preference name="URL_HOSTNAME" default="oauth_callback" />
-  <preference name="IOS_EPHEMERAL_SESSION" default="false" />
 
   <engines>
     <engine name="cordova-ios" version=">= 6.1.0" />
@@ -38,7 +37,6 @@ limitations under the License.
   <config-file target="config.xml" parent="/*">
     <preference name="OAuthScheme" value="$URL_SCHEME"/>
     <preference name="OAuthHostname" value="$URL_HOSTNAME"/>
-    <preference name="OAuthEphemeralSession" value="$IOS_EPHEMERAL_SESSION"/>
   </config-file>
 
   <platform name="ios">

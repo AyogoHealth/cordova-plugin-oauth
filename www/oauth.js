@@ -103,11 +103,29 @@ var EventTargetPolyfill = (function(Object, wm) {
 })(Object, new WeakMap());
 
 
+/**
+ * Checks whether a feature is enabled in a window features string, such as
+ * "oauth=yes, ephemeralSession=yes".
+ */
+function hasFeature(features, name) {
+  if (typeof features !== 'string') {
+    return false;
+  }
+
+  return features.split(',').some(function(feature) {
+    var parts = feature.split('=');
+    var key = parts[0].trim().toLowerCase();
+    var value = (parts[1] || '').trim().toLowerCase();
+
+    return key === name.toLowerCase() && !/^(no|false|0)$/.test(value);
+  });
+}
+
+
 module.exports = function(url, name, features) {
   var nameMatch = name && name.match && name.match(/^oauth:/);
-  var featureMatch = features && features.match && features.match(/^(?:.+,)?(oauth)(?:[=,].*)?$/i);
 
-  if (nameMatch || featureMatch) {
+  if (nameMatch || hasFeature(features, 'oauth')) {
     var wnd = null;
     if (window.EventTarget) {
       wnd = new EventTarget();
@@ -124,7 +142,7 @@ module.exports = function(url, name, features) {
       }
     }
 
-    cordova.exec(success, noop, 'OAuth', 'startOAuth', [url]);
+    cordova.exec(success, noop, 'OAuth', 'startOAuth', [url, hasFeature(features, 'ephemeralSession')]);
 
     return wnd;
   } else {

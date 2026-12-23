@@ -35,7 +35,7 @@ extension NSNotification.Name {
 
 @available(iOS 12.0, *)
 class ASWebAuthenticationSessionOAuthSessionProvider : OAuthSessionProvider {
-    private var aswas : ASWebAuthenticationSession
+    private(set) var aswas : ASWebAuthenticationSession
 
     var delegate : AnyObject?
     var prefersEphemeralSession = false
@@ -143,7 +143,6 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
     var authSystem : OAuthSessionProvider?
     var closeCallbackId : String?
     var callbackScheme : String?
-    var prefersEphemeralSession = false
     var logger : OSLog?
 
     override func pluginInitialize() {
@@ -151,7 +150,6 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
         let urlHostname = self.commandDelegate.settings["oauthhostname"] as? String ?? "oauth_callback";
 
         self.callbackScheme = "\(urlScheme)://\(urlHostname)"
-        self.prefersEphemeralSession = (self.commandDelegate.settings["oauthephemeralsession"] as? String)?.lowercased() == "true"
         if #available(iOS 10.0, *) {
             self.logger = OSLog(subsystem: urlScheme, category: "Cordova")
         }
@@ -179,6 +177,8 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
             return
         }
 
+        let ephemeralSession = command.argument(at: 1) as? Bool ?? false
+
         self.closeCallbackId = command.callbackId
 
         if OAuthPlugin.forcedVersion >= 12, #available(iOS 12.0, *) {
@@ -187,7 +187,7 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
             if #available(iOS 13.0, *) {
                 if let aswas = self.authSystem as? ASWebAuthenticationSessionOAuthSessionProvider {
                     aswas.delegate = self
-                    aswas.prefersEphemeralSession = self.prefersEphemeralSession
+                    aswas.prefersEphemeralSession = ephemeralSession
                 }
             }
         } else if OAuthPlugin.forcedVersion >= 11, #available(iOS 11.0, *) {
