@@ -79,17 +79,22 @@ Usage
     window.open(endpoint, '_self', 'oauth=yes');
     ```
 
-    On iOS 13 and later, add `ephemeralSession=yes` to the window features to
-    run that OAuth flow in a private browser session:
+    Add `ephemeralSession=yes` to the window features to run that OAuth flow in
+    a private browser session:
 
     ```javascript
     window.open(endpoint, '_self', 'oauth=yes, ephemeralSession=yes');
     ```
 
-    iOS then skips its "wants to use … to Sign In" prompt, but the session
-    doesn't share cookies with Safari: the user isn't signed in from an existing
-    Safari session, and nothing is remembered after the flow ends. This option
-    is currently ignored on Android and on older versions of iOS.
+    The session doesn't share cookies with the user's browser: the user isn't
+    signed in from an existing browser session, and nothing is remembered after
+    the flow ends. On iOS, this also skips the "wants to use … to Sign In"
+    prompt.
+
+    This needs iOS 13 or later, or an Android browser that supports
+    [ephemeral Custom Tabs](https://developer.chrome.com/docs/android/custom-tabs/guide-ephemeral-tab),
+    such as Chrome 137 or later. Otherwise the option is ignored and the flow
+    uses the normal shared session.
 
 2.  The plugin will open the OAuth login page in a new browser window.
 
