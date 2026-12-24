@@ -174,4 +174,25 @@ class OAuthPluginTests: XCTestCase {
 
         XCTAssertTrue(plugin.authSystem is ASWebAuthenticationSessionOAuthSessionProvider)
     }
+
+    func testEphemeralSessionIsSetPerFlow() throws {
+        guard #available(iOS 13.0, *) else {
+            throw XCTSkip("Only for iOS 13+")
+        }
+
+        plugin.pluginInitialize()
+
+        XCTAssertTrue(try startedSessionIsEphemeral(["https://example.com", true]))
+        XCTAssertFalse(try startedSessionIsEphemeral(["https://example.com", false]))
+        XCTAssertFalse(try startedSessionIsEphemeral(["https://example.com"]))
+    }
+
+    @available(iOS 13.0, *)
+    private func startedSessionIsEphemeral(_ arguments: [Any]) throws -> Bool {
+        let cmd = CDVInvokedUrlCommand(arguments:arguments, callbackId:"", className:"CDVOAuthPlugin", methodName:"startOAuth")
+        plugin.startOAuth(cmd!)
+
+        let provider = try XCTUnwrap(plugin.authSystem as? ASWebAuthenticationSessionOAuthSessionProvider)
+        return provider.aswas.prefersEphemeralWebBrowserSession
+    }
 }

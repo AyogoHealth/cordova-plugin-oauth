@@ -35,9 +35,10 @@ extension NSNotification.Name {
 
 @available(iOS 12.0, *)
 class ASWebAuthenticationSessionOAuthSessionProvider : OAuthSessionProvider {
-    private var aswas : ASWebAuthenticationSession
+    private(set) var aswas : ASWebAuthenticationSession
 
     var delegate : AnyObject?
+    var prefersEphemeralSession = false
 
     required init(_ endpoint : URL, callbackScheme : String) {
         let url: URL = URL(string: callbackScheme)!
@@ -56,6 +57,8 @@ class ASWebAuthenticationSessionOAuthSessionProvider : OAuthSessionProvider {
             if let provider = self.delegate as? ASWebAuthenticationPresentationContextProviding {
                 self.aswas.presentationContextProvider = provider
             }
+            // A private session skips iOS's "wants to use … to Sign In" prompt, but doesn't share Safari's cookies.
+            self.aswas.prefersEphemeralWebBrowserSession = self.prefersEphemeralSession
         }
 
         self.aswas.start()
@@ -174,6 +177,8 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
             return
         }
 
+        let ephemeralSession = command.argument(at: 1) as? Bool ?? false
+
         self.closeCallbackId = command.callbackId
 
         if OAuthPlugin.forcedVersion >= 12, #available(iOS 12.0, *) {
@@ -182,6 +187,7 @@ class OAuthPlugin : CDVPlugin, SFSafariViewControllerDelegate, ASWebAuthenticati
             if #available(iOS 13.0, *) {
                 if let aswas = self.authSystem as? ASWebAuthenticationSessionOAuthSessionProvider {
                     aswas.delegate = self
+                    aswas.prefersEphemeralSession = ephemeralSession
                 }
             }
         } else if OAuthPlugin.forcedVersion >= 11, #available(iOS 11.0, *) {
