@@ -18,21 +18,25 @@ package com.ayogo.cordova.oauth;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Intent;
 import android.net.Uri;
+import androidx.appcompat.app.AppCompatActivity;
 
 import org.apache.cordova.CallbackContext;
 import org.apache.cordova.CordovaArgs;
+import org.apache.cordova.CordovaInterface;
 import org.apache.cordova.CordovaPreferences;
 import org.apache.cordova.PluginResult;
 import org.json.JSONException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -101,5 +105,29 @@ public class OAuthPluginUnitTest {
         plugin.onNewIntent(intent);
 
         verify(uri, never()).getQueryParameterNames();
+    }
+
+    @Test
+    public void ephemeralSessionIsSetPerFlow() throws JSONException {
+        assertEphemeralBrowsing(true, "[\"https://example.com\", true]");
+        assertEphemeralBrowsing(false, "[\"https://example.com\", false]");
+        assertEphemeralBrowsing(false, "[\"https://example.com\"]");
+    }
+
+    private void assertEphemeralBrowsing(boolean expected, String args) throws JSONException {
+        AppCompatActivity activity = mock(AppCompatActivity.class);
+        CordovaInterface cordova = mock(CordovaInterface.class);
+        when(cordova.getActivity()).thenReturn(activity);
+
+        OAuthPlugin plugin = new OAuthPlugin();
+        plugin.privateInitialize("OAuth", cordova, null, new CordovaPreferences());
+
+        try (MockedConstruction<Intent> intents = mockConstruction(Intent.class)) {
+            assertEquals(true, plugin.execute("startOAuth", args, mock(CallbackContext.class)));
+
+            Intent intent = intents.constructed().get(0);
+            verify(activity).startActivity(intent, null);
+            verify(intent).putExtra("androidx.browser.customtabs.extra.ENABLE_EPHEMERAL_BROWSING", expected);
+        }
     }
 }

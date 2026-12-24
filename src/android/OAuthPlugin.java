@@ -63,9 +63,10 @@ public class OAuthPlugin extends CordovaPlugin {
         if ("startOAuth".equals(action)) {
             try {
                 String authEndpoint = args.getString(0);
+                boolean ephemeralSession = args.optBoolean(1);
                 oauthCallback = callbackContext;
 
-                this.startOAuth(authEndpoint);
+                this.startOAuth(authEndpoint, ephemeralSession);
 
                 return true;
             } catch (JSONException e) {
@@ -184,8 +185,10 @@ public class OAuthPlugin extends CordovaPlugin {
      * Launches the custom tab with the OAuth endpoint URL.
      *
      * @param url The URL of the OAuth endpoint.
+     * @param ephemeralSession Whether to ask the browser for a private session.
+     *                         Browsers without support for it ignore this.
      */
-    private void startOAuth(String url) {
+    private void startOAuth(String url, boolean ephemeralSession) {
         CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
 
         CustomTabsIntent customTabsIntent = builder.build();
@@ -196,6 +199,7 @@ public class OAuthPlugin extends CordovaPlugin {
         customTabsIntent.intent.putExtra("android.support.customtabs.extra.SEND_TO_EXTERNAL_HANDLER", false);
         customTabsIntent.intent.putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2);
         customTabsIntent.intent.putExtra("androidx.browser.customtabs.extra.DISABLE_BACKGROUND_INTERACTION", false);
+        customTabsIntent.intent.putExtra("androidx.browser.customtabs.extra.ENABLE_EPHEMERAL_BROWSING", ephemeralSession);
         customTabsIntent.intent.putExtra("org.chromium.chrome.browser.customtabs.EXTRA_DISABLE_DOWNLOAD_BUTTON", true);
         customTabsIntent.intent.putExtra("org.chromium.chrome.browser.customtabs.EXTRA_DISABLE_STAR_BUTTON", true);
 
